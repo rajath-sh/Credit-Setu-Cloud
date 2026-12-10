@@ -1,0 +1,199 @@
+{
+  "model_version": "cs-v2-isotonic-crossfit-bef6533e-241df2",
+  "trained_at": "2026-11-02T13:40:19+00:00",
+  "model": {
+    "family": "XGBoost (monotone-constrained, regularised)",
+    "calibration": "centered isotonic regression, expanding-window cross-fit with 180-day embargo",
+    "hyperparameters": {
+      "n_estimators": 150,
+      "max_depth": 2,
+      "learning_rate": 0.03,
+      "min_child_weight": 60,
+      "subsample": 0.8,
+      "colsample_bytree": 0.8,
+      "reg_lambda": 5.0
+    },
+    "features": [
+      "recharge_interval_cv",
+      "transaction_frequency",
+      "transaction_amount_stability",
+      "inventory_turnover_sim",
+      "digital_engagement_score",
+      "loan_amount_requested",
+      "business_vintage_months"
+    ],
+    "tuning": "log loss on the last 20% of the (embargoed) training window"
+  },
+  "decision_policy": {
+    "approve_threshold": 0.7566,
+    "refer_threshold": 0.7491,
+    "rule": "APPROVE if P(repay) >= 0.7566; REFER if >= 0.7491; else REJECT",
+    "derivation": "quantiles 0.4/0.2 of the served model's scores on training applicants (illustrative)"
+  },
+  "generation_params": {
+    "n": 20000,
+    "regime": "A",
+    "signal_strength": "medium",
+    "seed": 42,
+    "base_default_rate": 0.22,
+    "outcome_horizon_days": 180,
+    "dpd_threshold": 90,
+    "temporal_drift": 0.125,
+    "seasonality": 0.15,
+    "covariate_drift": 0.075,
+    "window_days": 1460,
+    "disparity_scenario": null,
+    "disparity_strength": 0.4
+  },
+  "test_metrics": {
+    "point": {
+      "auc": 0.621602428614638,
+      "ks": 0.1830130255197458,
+      "brier": 0.17782732749170224,
+      "brier_skill": 0.03035694552544288,
+      "ece": 0.026010256205245847,
+      "cal_slope": 1.06649070879611,
+      "cal_intercept": -0.14832479826270914
+    },
+    "ci95_block_bootstrap": {
+      "auc": {
+        "value": 0.621602428614638,
+        "lo": 0.6011719129935468,
+        "hi": 0.6365953620967644
+      },
+      "brier_skill": {
+        "value": 0.03035694552544288,
+        "lo": 0.02159117082751822,
+        "hi": 0.03728723159287121
+      },
+      "ece": {
+        "value": 0.026010256205245847,
+        "lo": 0.014032397891056298,
+        "hi": 0.04213876635611657
+      },
+      "cal_slope": {
+        "value": 1.06649070879611,
+        "lo": 0.8358051695636892,
+        "hi": 1.3631312176822776
+      },
+      "cal_intercept": {
+        "value": -0.14832479826270914,
+        "lo": -0.23381309058516148,
+        "hi": -0.06500528821238086
+      }
+    },
+    "ceiling_auc": 0.6352898593501907,
+    "n_train": 11565,
+    "n_test": 6000,
+    "train_base_repay_rate": 0.7883268482490272,
+    "test_repay_rate": 0.7596666666666667,
+    "decision_mix_test": {
+      "APPROVE": 0.7096666666666667,
+      "REFER": 0.16633333333333333,
+      "REJECT": 0.124
+    },
+    "test_period": [
+      "2026-10-11",
+      "2027-12-30"
+    ]
+  },
+  "features": [
+    {
+      "feature": "recharge_interval_cv",
+      "label": "Recharge irregularity",
+      "unit": "CV of days between mobile recharges",
+      "min": 0.05,
+      "max": 1.2,
+      "actionable": true,
+      "direction": -1,
+      "recourse_weight": 2.0,
+      "cap_frac": 0.25
+    },
+    {
+      "feature": "transaction_frequency",
+      "label": "Transaction frequency",
+      "unit": "digital transactions per month",
+      "min": 2,
+      "max": 60,
+      "actionable": true,
+      "direction": 1,
+      "recourse_weight": 1.0,
+      "cap_frac": 0.3
+    },
+    {
+      "feature": "transaction_amount_stability",
+      "label": "Transaction amount variability",
+      "unit": "CV of transaction amounts",
+      "min": 0.05,
+      "max": 1.5,
+      "actionable": true,
+      "direction": -1,
+      "recourse_weight": 2.0,
+      "cap_frac": 0.25
+    },
+    {
+      "feature": "inventory_turnover_sim",
+      "label": "Inventory turnover",
+      "unit": "simulated turns per year",
+      "min": 1.0,
+      "max": 12.0,
+      "actionable": true,
+      "direction": 1,
+      "recourse_weight": 2.5,
+      "cap_frac": 0.2
+    },
+    {
+      "feature": "digital_engagement_score",
+      "label": "Digital engagement",
+      "unit": "score 0-1",
+      "min": 0.0,
+      "max": 1.0,
+      "actionable": true,
+      "direction": 1,
+      "recourse_weight": 2.0,
+      "cap_frac": 0.25
+    },
+    {
+      "feature": "loan_amount_requested",
+      "label": "Loan amount requested",
+      "unit": "INR",
+      "min": 5000,
+      "max": 150000,
+      "actionable": true,
+      "direction": -1,
+      "recourse_weight": 1.0,
+      "cap_frac": 0.4
+    },
+    {
+      "feature": "business_vintage_months",
+      "label": "Business age",
+      "unit": "months",
+      "min": 1,
+      "max": 240,
+      "actionable": false,
+      "direction": 1,
+      "recourse_weight": null,
+      "cap_frac": 0.0
+    },
+    {
+      "feature": "age",
+      "label": "Applicant age",
+      "unit": "years",
+      "min": 18,
+      "max": 70,
+      "actionable": false,
+      "direction": 0,
+      "recourse_weight": null,
+      "cap_frac": 0.0
+    }
+  ],
+  "limitations": [
+    "Trained and evaluated on literature-grounded SYNTHETIC data; not a validated Indian credit-scoring system.",
+    "Not evidence that these specific behavioural features predict repayment in the real world.",
+    "Fairness results are a stress test on synthetic, researcher-constructed proxy groups -- not a finding about any real population.",
+    "Thresholds are illustrative quantiles of the score distribution, not economically optimal cut-offs.",
+    "Recourse is feature-space (what to change), not causal (which real-world action produces the change).",
+    "SHAP values are in log-odds of the raw model margin, not probability points.",
+    "Under the generator's temporal drift, the calibrated model over-predicts repayment for later applicants; periodic recalibration would be needed in practice."
+  ]
+}

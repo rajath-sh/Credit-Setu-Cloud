@@ -7,12 +7,15 @@ __pycache__/
 # (data/ and *.csv are allowed to be tracked so sample data can be pushed)
 *.db
 *.sqlite3
+!deploy/seed/creditsetu-unified.sqlite3
 
 # Saved models & outputs (generated artifacts — do not commit)
 models/
 outputs/*
-# ...except the full experiment run, which the image and the research pages need.
+# ...except the full experiment run and frozen platform research bundle needed at runtime.
 !outputs/results.json
+!outputs/platform_research/
+!outputs/platform_research/*
 
 # Environment files
 .env
